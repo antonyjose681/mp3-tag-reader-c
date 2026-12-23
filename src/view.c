@@ -259,6 +259,7 @@ Status extract_album_art(const char *filepath, const char *output_path)
     fclose(fp);
 
     Id3Picture pic;
+    memset(&pic, 0, sizeof(pic));
     bool found = false;
     for (size_t i = 0U; i < frames.count; i++) {
         if (strcmp(frames.items[i].id, "APIC") == 0 || strcmp(frames.items[i].id, "PIC") == 0) {
