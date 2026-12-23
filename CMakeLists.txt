@@ -20,6 +20,10 @@ else()
     target_compile_options(mp3_tag_reader PRIVATE -Wall -Wextra -Wpedantic -Werror)
 endif()
 
+if(WIN32)
+    target_link_libraries(mp3_tag_reader PRIVATE shell32)
+endif()
+
 include(CTest)
 if(BUILD_TESTING)
     find_package(Python3 COMPONENTS Interpreter)

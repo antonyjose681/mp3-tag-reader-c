@@ -7,6 +7,7 @@ PYTHON   ?= python3
 TARGET   := mp3_tag_reader
 ifeq ($(OS),Windows_NT)
 	TARGET := mp3_tag_reader.exe
+	LDFLAGS += -lshell32
 endif
 
 BUILD_DIR := build

@@ -16,6 +16,64 @@
 #include <stdlib.h>
 #include <string.h>
 
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <shellapi.h>
+
+static char **win32_get_utf8_argv(int *argc_out)
+{
+    int wargc = 0;
+    LPWSTR *wargv = CommandLineToArgvW(GetCommandLineW(), &wargc);
+    if (!wargv || wargc <= 0) {
+        return NULL;
+    }
+
+    char **uargv = (char **)calloc((size_t)wargc + 1U, sizeof(char *));
+    if (!uargv) {
+        LocalFree(wargv);
+        return NULL;
+    }
+
+    for (int i = 0; i < wargc; i++) {
+        int needed = WideCharToMultiByte(CP_UTF8, 0, wargv[i], -1, NULL, 0, NULL, NULL);
+        if (needed <= 0) {
+            for (int j = 0; j < i; j++) {
+                free(uargv[j]);
+            }
+            free(uargv);
+            LocalFree(wargv);
+            return NULL;
+        }
+        uargv[i] = (char *)malloc((size_t)needed);
+        if (!uargv[i]) {
+            for (int j = 0; j < i; j++) {
+                free(uargv[j]);
+            }
+            free(uargv);
+            LocalFree(wargv);
+            return NULL;
+        }
+        WideCharToMultiByte(CP_UTF8, 0, wargv[i], -1, uargv[i], needed, NULL, NULL);
+    }
+
+    LocalFree(wargv);
+    *argc_out = wargc;
+    return uargv;
+}
+
+static void win32_free_utf8_argv(int argc, char **argv)
+{
+    if (!argv) {
+        return;
+    }
+    for (int i = 0; i < argc; i++) {
+        free(argv[i]);
+    }
+    free(argv);
+}
+#endif
+
 static void print_usage_hint(const char *prog)
 {
     fprintf(stderr, "INFO: Use \"%s -h\" or \"%s --help\" for usage details.\n", prog, prog);
@@ -153,7 +211,7 @@ static int handle_delete_tag(int argc, char *argv[])
     return (delete_mp3_tag(filepath, field) == STATUS_SUCCESS) ? EXIT_SUCCESS : EXIT_FAILURE;
 }
 
-int main(int argc, char *argv[])
+static int run_cli(int argc, char *argv[])
 {
     if (argc < 2) {
         fprintf(stderr, "ERROR: Incorrect format of command line arguments.\n");
@@ -209,4 +267,19 @@ int main(int argc, char *argv[])
             print_usage_hint(argv[0]);
             return EXIT_FAILURE;
     }
+}
+
+int main(int argc, char *argv[])
+{
+#ifdef _WIN32
+    SetConsoleOutputCP(CP_UTF8);
+    int uargc = 0;
+    char **uargv = win32_get_utf8_argv(&uargc);
+    if (uargv) {
+        int rc = run_cli(uargc, uargv);
+        win32_free_utf8_argv(uargc, uargv);
+        return rc;
+    }
+#endif
+    return run_cli(argc, argv);
 }
