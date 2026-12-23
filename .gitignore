@@ -1,0 +1,42 @@
+# Compiled binaries and object files
+mp3_tag_reader
+mp3_tag_reader.exe
+*.o
+*.obj
+*.out
+*.exe
+*.a
+*.so
+*.dll
+*.dylib
+*.pdb
+*.ilk
+*.dSYM/
+
+# Build directories
+build/
+cmake-build-*/
+out/
+
+# Temporary / generated test files
+*.id3tmp
+temp.mp3
+*_cover.png
+*_cover.jpg
+*_cover.gif
+*_cover.bmp
+*_cover.webp
+
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Editor & OS files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db

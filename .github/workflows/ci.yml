@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  linux-gcc-sanitizers:
+    name: Linux (GCC + ASan/UBSan)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build with ASan & UBSan
+        run: make asan
+
+      - name: Run end-to-end test suite under sanitizers
+        run: make test
+
+      - name: Build release binary & run tests
+        run: |
+          make clean
+          make
+          make test
+
+  cross-platform-cmake:
+    name: CMake (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, macos-latest, windows-latest ]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure CMake
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release
+
+      - name: Run CTest
+        run: ctest --test-dir build -C Release --output-on-failure
